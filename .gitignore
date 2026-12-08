@@ -1,0 +1,13 @@
+# Python 가상환경 및 캐시
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 데이터 (대용량 CSV 및 분할 파일)
+data/
+
+# OS / 에디터 파일
+.DS_Store
+.vscode/
+.idea/
