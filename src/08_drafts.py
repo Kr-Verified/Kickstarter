@@ -58,6 +58,8 @@ def draw(pdf, number, page, slide):
         elif image == 'eda_02_goal_duration_vs_success':
             text(.275, '회고  |  예상과 달랐던 두 가지', 12, '#007769')
             text(.23, '춤 분야의 성공률이 66.79%로 가장 높다는 점이 뜻밖이었다. 영화·영상도\n41.70%로 전체 평균인 40.39%를 넘었다.\n\n오픈 전 정보만으로도 AI가 성공할 프로젝트를 이렇게 잘 골라낼 줄은 몰랐다.\n50개 중 46개가 성공할 것으로 예상했는데 실제로는 49개가 성공했다.', 10.7)
+        elif title.startswith('부록'):
+            draw_ai_log_table(fig)
     elif not image:
         text(.56, '50자리 중 실제 성공한 수  /  50', 33)
         text(.35, f'시험 후보 {n:,}개     |     예상 46개 성공     |     실제 {a}개 성공', 18)
@@ -67,17 +69,59 @@ def draw(pdf, number, page, slide):
     plt.close(fig)
 
 
+def draw_ai_log_table(fig) -> None:
+    """ai_log.md 표를 보고서 부록 하단에 표 형태로 그린다."""
+    rows = [
+        [c.strip() for c in line.strip('|').split('|')]
+        for line in Path('ai_log.md').read_text().splitlines()
+        if line.startswith('| ') and not line.startswith('| ---')
+    ]
+    if len(rows) < 2:
+        return
+    col_widths = [0.095, 0.145, 0.275, 0.305, 0.18]
+    wrap_widths = [7, 10, 21, 23, 13]
+    wrapped = [
+        [fill(cell, width=w) for cell, w in zip(row, wrap_widths)]
+        for row in rows
+    ]
+    line_counts = [max(cell.count('\n') + 1 for cell in row) for row in wrapped]
+    weights = [1.8 if i == 0 else lc + 0.9 for i, lc in enumerate(line_counts)]
+    total_w = sum(weights)
+
+    fig.text(.07, .505, 'AI 활용 기록', fontsize=11.5, color='#007769', va='top')
+    ax = fig.add_axes([.07, .055, .86, .425])
+    ax.axis('off')
+    table = ax.table(
+        cellText=wrapped[1:],
+        colLabels=wrapped[0],
+        colWidths=col_widths,
+        loc='upper center',
+        cellLoc='left',
+        bbox=[0, 0, 1, 1],
+    )
+    table.auto_set_font_size(False)
+    table.set_fontsize(8.4)
+    for (r, c), cell in table.get_celld().items():
+        cell.set_height(weights[r] / total_w)
+        cell.set_edgecolor('#cfd8dc')
+        cell.set_linewidth(0.7)
+        cell.PAD = 0.04
+        if r == 0:
+            cell.set_facecolor('#e8f3f1')
+            cell.set_text_props(weight='bold', color='#163044', ha='left', va='center')
+        else:
+            cell.set_facecolor('#ffffff' if r % 2 == 1 else '#f8fafb')
+            cell.set_text_props(color='#163044', ha='left', va='center')
+
+
 with PdfPages('presentation.pdf') as deck:
     for i, page in enumerate(pages, 1):
         draw(deck, i, page, True)
 
 pages.insert(1, ('분야별 출발점은 다르다', '학습 자료에서 Dance는 66.79%, Journalism은 23.05%가 성공했다.', 'eda_01_category_success_rate',
     '전체 성공률 40.39%를 넘는 분야를 사람 규칙의 조건으로 사용했다.\n분야별 차이는 프로젝트 구성의 차이도 반영하므로 개별 결과를 확정할 수는 없다.\n\n결과 정보 차단\n후원자 수, 실제 모금액, 종료 상태와 식별자를 제외했다. 제목 길이와 단어 수,\n출시 시점, 마감일까지의 기간 등을 만들었다. 달러 환산 목표액은 실제 적용 전에\n환율 기준일이 출시 시점보다 늦지 않은지 확인해야 한다.\n\n전처리\n학습 자료에서만 중앙값, 하위와 상위 0.5% 경계, 표준화 기준을 구했다.\n범주 결측은 UNKNOWN으로 바꾸고 원핫 인코딩해 총 213개 입력을 만들었다.'))
-log = '\n'.join(fill(line.strip('|').replace(' | ', ' / '), width=49)
-                for line in Path('ai_log.md').read_text().splitlines()
-                if line.startswith('| ') and not line.startswith('| ---'))
 pages.append(('부록   /   수치 검산과 AI 활용', '별도 계산은 코드로 진행했다. 학생의 직접 검산과 짝의 재현 확인은 아직 남아 있다.', None,
-    f'최종 판정 검산\n상위 50개 성공률       {a} / 50 = {a/50:.2%}\n상위 500개 성공률     {b} / 500 = {b/500:.2%}\n전체 정확도              ({tn:,} + {tp:,}) / {n:,} = {correct/n:.2%}\n\n기본 정렬과 별도로 pandas에서 큰 점수 순으로 행을 골라 정답을 합했다.\n정확도는 각 행의 예측과 정답을 직접 비교해 맞은 수를 세었다.\n\nAI 활용 기록\n' + log + '\n\n모든 예상은 해당 결과를 확인하기 전에 기록했다.'))
+    f'최종 판정 검산\n상위 50개 성공률       {a} / 50 = {a/50:.2%}\n상위 500개 성공률     {b} / 500 = {b/500:.2%}\n전체 정확도              ({tn:,} + {tp:,}) / {n:,} = {correct/n:.2%}\n\n기본 정렬과 별도로 pandas에서 큰 점수 순으로 행을 골라 정답을 합했다.\n정확도는 각 행의 예측과 정답을 직접 비교해 맞은 수를 세었다.'))
 with PdfPages('report.pdf') as report:
     for i, page in enumerate(pages, 1):
         draw(report, i, page, False)
