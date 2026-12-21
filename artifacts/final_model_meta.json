@@ -1,0 +1,23 @@
+{
+  "model_name": "LightGBM",
+  "hyperparameters": {
+    "n_estimators": 300,
+    "num_leaves": 63,
+    "learning_rate": 0.08,
+    "min_child_samples": 10,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "random_state": 42
+  },
+  "valid_metrics": {
+    "precision_at_50": 0.96,
+    "precision_at_500": 0.922,
+    "pr_auc": 0.6655,
+    "roc_auc": 0.7587,
+    "f1": 0.5964,
+    "precision": 0.646,
+    "recall": 0.5538,
+    "accuracy": 0.6972
+  },
+  "top50_threshold_valid": 0.9238
+}

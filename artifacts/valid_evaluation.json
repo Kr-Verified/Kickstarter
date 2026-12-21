@@ -1,0 +1,29 @@
+{
+  "split": "valid",
+  "scores": {
+    "precision_at_50": 0.96,
+    "precision_at_500": 0.922,
+    "pr_auc": 0.6655,
+    "roc_auc": 0.7587,
+    "f1": 0.5964,
+    "precision": 0.646,
+    "recall": 0.5538,
+    "accuracy": 0.6972
+  },
+  "matrix": [
+    [
+      31412,
+      8132
+    ],
+    [
+      11953,
+      14838
+    ]
+  ],
+  "hits": [
+    48,
+    461
+  ],
+  "correct": 46250,
+  "rows": 66335
+}
