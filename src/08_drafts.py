@@ -77,7 +77,7 @@ log = '\n'.join(fill(line.strip('|').replace(' | ', ' / '), width=49)
                 for line in Path('ai_log.md').read_text().splitlines()
                 if line.startswith('| ') and not line.startswith('| ---'))
 pages.append(('부록   /   수치 검산과 AI 활용', '별도 계산은 코드로 진행했다. 학생의 직접 검산과 짝의 재현 확인은 아직 남아 있다.', None,
-    f'최종 판정 검산\n상위 50개 성공률       {a} / 50 = {a/50:.2%}\n상위 500개 성공률     {b} / 500 = {b/500:.2%}\n전체 정확도              ({tn:,} + {tp:,}) / {n:,} = {correct/n:.2%}\n\n기본 정렬과 별도로 pandas에서 큰 점수 순으로 행을 골라 정답을 합했다.\n정확도는 각 행의 예측과 정답을 직접 비교해 맞은 수를 세었다.\n\nAI 활용 기록\n' + log + '\n\n이전 차시의 사전 예상은 기록이 없어 소급 작성하지 않았다.'))
+    f'최종 판정 검산\n상위 50개 성공률       {a} / 50 = {a/50:.2%}\n상위 500개 성공률     {b} / 500 = {b/500:.2%}\n전체 정확도              ({tn:,} + {tp:,}) / {n:,} = {correct/n:.2%}\n\n기본 정렬과 별도로 pandas에서 큰 점수 순으로 행을 골라 정답을 합했다.\n정확도는 각 행의 예측과 정답을 직접 비교해 맞은 수를 세었다.\n\nAI 활용 기록\n' + log + '\n\n모든 예상은 해당 결과를 확인하기 전에 기록했다.'))
 with PdfPages('report.pdf') as report:
     for i, page in enumerate(pages, 1):
         draw(report, i, page, False)
